@@ -62,3 +62,59 @@ extension AppSettings {
         sidebarWidth = Self.clampedWidth(other.sidebarWidth)
     }
 }
+
+public enum MacOSChromeStyle: String, Equatable, Codable {
+    case legacyCompact, unifiedLiquidGlass
+}
+
+public struct MacOSChromeProfile: Equatable {
+    public let style: MacOSChromeStyle
+    public let useUnifiedToolbar: Bool
+    public let defaultTitlebarHeight: Double
+    public let sidebarTopPadding: Double
+    public let rightToolbarHeight: Double
+    public let cardCornerRadius: Double
+    public let sidebarRowCornerRadius: Double
+    public let floatingDockCornerRadius: Double
+    public let windowPreviewCornerRadius: Double
+
+    private init(unified: Bool, liveHeight: Double = 0) {
+        style = unified ? .unifiedLiquidGlass : .legacyCompact
+        useUnifiedToolbar = unified
+        defaultTitlebarHeight = unified ? 52 : 28
+        sidebarTopPadding = max(unified ? 54 : 38, liveHeight + 4)
+        rightToolbarHeight = max(unified ? 52 : 48, liveHeight)
+        cardCornerRadius = unified ? 16 : 14
+        sidebarRowCornerRadius = unified ? 12 : 10
+        floatingDockCornerRadius = unified ? 20 : 18
+        windowPreviewCornerRadius = unified ? 20 : 12
+    }
+
+    public static func detect(_ version: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> Self {
+        Self(unified: version.majorVersion >= 26)
+    }
+
+    public func adjusted(liveTitlebarHeight: Double) -> Self {
+        guard liveTitlebarHeight > 0, liveTitlebarHeight.isFinite else { return self }
+        return Self(unified: useUnifiedToolbar, liveHeight: max(sidebarTopPadding - 4, liveTitlebarHeight))
+    }
+}
+
+public enum WindowZoomTarget {
+    public static let compact = CGSize(width: 920, height: 580)
+    public static let expanded = CGSize(width: 1220, height: 760)
+
+    public static func nextFrame(current: CGRect, visible: CGRect, defaultSize: CGSize = compact,
+                                 expandedSize: CGSize = expanded) -> CGRect {
+        guard !visible.isEmpty, !visible.isInfinite else { return current }
+        func fitted(_ size: CGSize) -> CGSize {
+            CGSize(width: min(size.width, visible.width), height: min(size.height, visible.height))
+        }
+        let large = fitted(expandedSize)
+        let alreadyLarge = abs(current.width - large.width) <= 2 && abs(current.height - large.height) <= 2
+        let size = alreadyLarge ? fitted(defaultSize) : large
+        return CGRect(x: max(visible.minX, min(current.midX - size.width / 2, visible.maxX - size.width)),
+                      y: max(visible.minY, min(current.midY - size.height / 2, visible.maxY - size.height)),
+                      width: size.width, height: size.height)
+    }
+}

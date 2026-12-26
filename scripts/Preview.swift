@@ -42,20 +42,31 @@ enum Preview {
 
     static func main() throws {
         _ = NSApplication.shared
-        for dark in [false, true] {
+        try checkChrome()
+        for (name, major, dark) in [("main_macos27_light", 27, false), ("main_macos27_dark", 27, true),
+                                    ("main_legacy_light", 15, false)] {
+            let base = MacOSChromeProfile.detect(.init(majorVersion: major, minorVersion: 0, patchVersion: 0))
+            let chrome = base.adjusted(liveTitlebarHeight: base.defaultTitlebarHeight)
             let dock = sample(active: true, dark: dark)
             let main = MainSplitView(dock: dock, avatars: DemoAvatars(), initialCategories: [.ppt])
+                .environment(\.chromeProfile, chrome)
                 .frame(width: 920, height: 580)
                 .background(Desktop().frame(width: 1020, height: 670).blur(radius: 28))
-                .clipShape(Glass.curve(14)).rim(Glass.curve(14))
+                .clipShape(Glass.curve(chrome.windowPreviewCornerRadius)).rim(Glass.curve(chrome.windowPreviewCornerRadius))
                 .overlay(alignment: .topLeading) {
                     HStack(spacing: 8) {
-                        ForEach([Color.red, .yellow, .gray], id: \.self) { color in
+                        ForEach([Color(hex: "#FF5F57"), Color(hex: "#FFBD2E"), Color(hex: "#28C840")], id: \.self) { color in
                             Circle().fill(color).frame(width: 12, height: 12)
                         }
-                    }.padding(.leading, 14).padding(.top, 10)
+                    }.padding(.leading, chrome.useUnifiedToolbar ? 20 : 10)
+                        .padding(.top, chrome.defaultTitlebarHeight / 2 - 6)
                 }
-            try render(main, name: dark ? "main_dark" : "main_light", dark: dark, width: 1020, height: 670)
+            try render(main, name: name, dark: dark, width: 1020, height: 670)
+            if major == 27 {
+                let dir = URL(fileURLWithPath: ".build/ui-preview")
+                let png = try Data(contentsOf: dir.appendingPathComponent(name + ".png"))
+                try png.write(to: dir.appendingPathComponent(dark ? "main_dark.png" : "main_light.png"))
+            }
         }
         let darkDock = sample(active: true, dark: true)
         try render(SettingsPopoverView(dock: darkDock).fixedSize().clipShape(Glass.curve(20)).rim(Glass.curve(20)),
@@ -67,6 +78,65 @@ enum Preview {
             FloatingHUDView(dock: sample(active: true), collapsed: true).frame(width: 158, height: 38)
         }
         try render(pair, name: "hud_collapsed_light", dark: false, width: 440, height: 148)
+    }
+
+    static func checkChrome() throws {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        let detected = MacOSChromeProfile.detect()
+        print("Runtime \(version.majorVersion).\(version.minorVersion).\(version.patchVersion) \(detected.style)")
+        var previous: (height: CGFloat, origin: CGPoint)?
+        for major in [15, 27] {
+            let base = MacOSChromeProfile.detect(.init(majorVersion: major, minorVersion: 0, patchVersion: 0))
+            let window = DockWindow(chrome: base)
+            defer { window.close() }
+            let initial = window.liveTitlebarHeight
+            let effective = base.adjusted(liveTitlebarHeight: initial)
+            let host = NSHostingView(rootView: MainSplitView(dock: sample(active: false)).ignoresSafeArea()
+                .environment(\.chromeProfile, effective))
+            host.sizingOptions = []
+            window.contentView = host
+            window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
+            window.orderBack(nil)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.18))
+            let height = window.liveTitlebarHeight
+            let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
+                .compactMap { window.standardWindowButton($0) }
+            let frames = buttons.map { button -> CGRect in
+                let r = button.convert(button.bounds, to: nil)
+                return CGRect(x: r.minX, y: window.frame.height - r.maxY, width: r.width, height: r.height)
+            }
+            print("\(base.style) initial \(initial) live \(height) frame \(window.frame.size) buttons \(frames) enabled \(buttons.map(\.isEnabled))")
+            guard buttons.count == 3, buttons.allSatisfy(\.isEnabled), let first = frames.first,
+                  window.collectionBehavior.contains(.fullScreenNone),
+                  effective.sidebarTopPadding >= height + 4, effective.rightToolbarHeight >= height else {
+                throw DockError("Window chrome check failed")
+            }
+            guard let container = host.superview else { throw DockError("Missing hosting container") }
+            let point = NSPoint(x: window.frame.width - 30, y: window.frame.height - effective.rightToolbarHeight / 2)
+            guard let hit = container.hitTest(point), hit === host || hit.isDescendant(of: host) else {
+                throw DockError("Toolbar intercepts Settings")
+            }
+            print("Settings hit test reached SwiftUI")
+            if base.useUnifiedToolbar, let zoom = window.standardWindowButton(.zoomButton),
+               let screen = NSScreen.main, screen.visibleFrame.width >= 1220, screen.visibleFrame.height >= 760 {
+                window.orderOut(nil)
+                window.center()
+                for size in [WindowZoomTarget.expanded, WindowZoomTarget.compact] {
+                    zoom.performClick(nil)
+                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.4))
+                    print("Zoom \(window.frame.size), fullscreen \(window.styleMask.contains(.fullScreen))")
+                    guard window.frame.size == size, !window.styleMask.contains(.fullScreen) else {
+                        throw DockError("Green button failed to zoom")
+                    }
+                }
+            }
+            if let previous, version.majorVersion >= 26 {
+                guard detected.style == .unifiedLiquidGlass, height > previous.height, first.origin != previous.origin else {
+                    throw DockError("Unified and compact titlebar geometry did not separate")
+                }
+            }
+            previous = (height, first.origin)
+        }
     }
 
     static func render<V: View>(_ view: V, name: String, dark: Bool, width: CGFloat, height: CGFloat) throws {

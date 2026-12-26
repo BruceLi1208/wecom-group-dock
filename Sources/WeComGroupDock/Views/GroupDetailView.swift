@@ -2,6 +2,7 @@ import SwiftUI
 import WeComGroupDockCore
 
 struct GroupDetailView: View {
+    @Environment(\.chromeProfile) private var chrome
     @ObservedObject var dock: DockCoordinator
     let group: GroupState
     let query: String
@@ -99,6 +100,6 @@ struct GroupDetailView: View {
                 .buttonStyle(GlassButton(primary: true, size: 31)).disabled(dock.busy || dock.saving)
                 .help("保存到默认路径")
         }.padding(.leading, 15).padding(.trailing, 10).padding(.vertical, 9)
-            .glassCard(18, floating: true)
+            .glassCard(chrome.floatingDockCornerRadius, floating: true)
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 import WeComGroupDockCore
 
 struct MainSplitView: View {
+    @Environment(\.chromeProfile) private var chrome
     @ObservedObject var dock: DockCoordinator
     var avatars: (any AvatarProviding)?
     var initialCategories: Set<FileCategory> = []
@@ -71,6 +72,6 @@ struct MainSplitView: View {
             IconButton("刷新", "arrow.clockwise") { dock.refresh() }.disabled(dock.busy)
             IconButton("设置", "gearshape") { windows.settingsOpen.toggle() }
                 .popover(isPresented: $windows.settingsOpen) { SettingsPopoverView(dock: dock) }
-        }.padding(.horizontal, 16).frame(height: 51)
+        }.padding(.horizontal, 16).frame(height: chrome.rightToolbarHeight)
     }
 }

@@ -1,4 +1,4 @@
-# WeComGroupDock 4.0 · 企微群文件
+# WeComGroupDock 4.1 · 企微群文件
 
 macOS 14+ 原生应用，面向企业微信 Mac 5.0。通过辅助功能在企微主窗口切换群聊并自动翻查消息历史。只列出会话快照中类型为 1 的群聊。群文件列表、默认路径和状态在紧凑主窗口与浮窗间共享。
 
@@ -23,7 +23,7 @@ open dist/WeComGroupDock.app
 2. 在侧栏或浮窗选择群聊。首次访问自动抓取，完成后再次访问直接读取索引。切换群聊会取消上一群的抓取。「重新抓取」刷新历史，顶部「置顶群」依次处理未隐藏的置顶群。进度条随定位、翻页和逐个文件保存更新，点 × 可停止。
 3. 选择群保存文件夹。默认递归检查子文件夹，可在路径卡单独调整。绿色勾表示已保存。云端文件也会检查目标文件夹。主窗口与浮窗可多选文件类型。「全选」只作用于当前筛选出的未存文件，切换筛选会保留已有选择。检查底部已选总数，点击「保存」或用「另存为」选择本次使用的文件夹。右键可单独另存。空格预览本地文件，双击用默认应用打开。
 4. 批量保存优先处理本地文件。云端文件由企微下载，完成后复制。默认同名冲突自动编号，设置可改为跳过或覆盖。覆盖会替换目标同名文件。过期文件、缺少权限的微盘文档或超时会报告失败，其他文件继续处理。
-5. 主窗口和浮窗一次只显示一个。可从菜单栏切换或隐藏浮窗。拖动左侧群列表边缘调整宽度，松开后自动保存。设置中可选择浅色、深色或跟随系统，调整玻璃质感，点彩虹色环自定义色调。
+5. 主窗口和浮窗一次只显示一个。macOS 26 及以上采用统一工具栏，旧系统保留紧凑标题栏。绿色按钮在紧凑和宽敞两种窗口尺寸间切换，始终保持窗口模式。可从菜单栏切换或隐藏浮窗。拖动左侧群列表边缘调整宽度，松开后自动保存。设置中可选择浅色、深色或跟随系统，调整玻璃质感，点彩虹色环自定义色调。
 6. 浮窗自动跟随只读取企微聊天标题。未授权时仍可读取快照和已有索引、检查目录并复制本地文件。
 
 ## 自动化范围与限制
@@ -39,7 +39,7 @@ open dist/WeComGroupDock.app
 
 Build with Swift 5.10 and Apple's macOS Command Line Tools using the commands above. Move the ad-hoc signed bundle to Applications before granting permissions. Sign in to WeCom, keep its main window open and grant Accessibility in System Settings → Privacy & Security. If macOS blocks the container, allow app data access or grant Full Disk Access and relaunch.
 
-The main window and HUD are mutually exclusive. Drag the edge of the group list to adjust its width. Settings control appearance, accent and translucency. The rainbow swatch opens the macOS color picker.
+The main window and HUD are mutually exclusive. macOS 26 and later use a unified toolbar. Earlier releases keep a compact titlebar. The green button alternates between two window sizes and leaves fullscreen disabled. Drag the edge of the group list to adjust its width. Settings control appearance, accent and translucency. The rainbow swatch opens the macOS color picker.
 
 The GUI checks memory, WeCom’s read-only SDImageCache and the app’s AvatarCache before requesting missing images over HTTPS. Only wework.qpic.cn, wwcdn.weixin.qq.com, rescdn.qqmail.com, p.qlogo.cn and thirdwx.qlogo.cn are allowed. Redirects are blocked. Tests, preview rendering and self-check remain offline.
 
@@ -49,7 +49,7 @@ Filter by type in either window. Select All applies only to visible unsaved resu
 
 ## 验证 / Verification
 
-`./scripts/render_previews.sh` 用示例数据生成主窗口、浮窗和设置预览图，输出到 `.build/ui-preview/`。
+`./scripts/render_previews.sh` 用示例数据生成新旧系统主窗口、浮窗、设置和多尺寸图标预览图，输出到 `.build/ui-preview/`。
 
 `./scripts/test.sh` 使用项目内合成数据和模拟的辅助功能后端。系统提供 XCTest 时使用 `swift test`，仅安装命令行工具且缺少 XCTest 时由脚本独立编译相同测试。只读诊断使用内存 SQLite，输出账号前缀、汇总计数和权限状态。诊断不会启动界面、切换会话、触发下载或申请授权。
 

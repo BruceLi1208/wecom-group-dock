@@ -50,7 +50,7 @@ struct GlassProgressBarView: View {
                         .animation(reduce ? nil : Glass.spring, value: progress.fraction)
                 }
             }.frame(height: 6)
-        }.padding(.horizontal, 11).padding(.vertical, 8).glassCard(12)
+        }.padding(.horizontal, 11).padding(.vertical, 8).glassCard()
             .accessibilityElement(children: .contain).accessibilityValue(progress.percentage)
             .transition(reduce ? .opacity : .opacity.combined(with: .offset(y: -5)))
     }

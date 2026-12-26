@@ -2,6 +2,7 @@ import SwiftUI
 import WeComGroupDockCore
 
 struct FloatingHUDView: View {
+    @Environment(\.chromeProfile) private var chrome
     @ObservedObject var dock: DockCoordinator
     let collapsed: Bool
     @State private var expandedSaved = false
@@ -107,7 +108,7 @@ struct FloatingHUDView: View {
             }
             IconButton("重新抓取本群", "arrow.clockwise", size: 24) { dock.crawlGroup(group.id) }
                 .disabled(dock.saving || dock.crawling == group.id)
-        }.padding(.leading, 10).padding(.trailing, 6).frame(height: 36).glassCard()
+        }.padding(.leading, 10).padding(.trailing, 6).frame(height: 36).glassCard(chrome.cardCornerRadius)
         if let progress = dock.operationProgress {
             GlassProgressBarView(progress: progress, stop: dock.stop)
         }
@@ -150,7 +151,7 @@ struct FloatingHUDView: View {
                         .disabled(dock.busy || dock.saving || checked.isEmpty)
                     Button("保存 (\(checked.count))") { dock.save(group) }.buttonStyle(GlassButton(primary: true))
                         .disabled(dock.busy || dock.saving || checked.isEmpty)
-                }.padding(8).glassCard(18, floating: true)
+                }.padding(8).glassCard(chrome.floatingDockCornerRadius, floating: true)
             }
     }
 }

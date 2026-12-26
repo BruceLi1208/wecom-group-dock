@@ -37,7 +37,16 @@ private enum ThemeKey: EnvironmentKey {
     static let defaultValue = GlassTheme(AppSettings())
 }
 
+private enum ChromeKey: EnvironmentKey {
+    static let defaultValue = MacOSChromeProfile.detect()
+}
+
 extension EnvironmentValues {
+    var chromeProfile: MacOSChromeProfile {
+        get { self[ChromeKey.self] }
+        set { self[ChromeKey.self] = newValue }
+    }
+
     var glassTheme: GlassTheme {
         get { self[ThemeKey.self] }
         set { self[ThemeKey.self] = newValue }
@@ -116,9 +125,18 @@ private struct GlassSurface<S: InsettableShape>: ViewModifier {
     }
 }
 
+private struct GlassCard: ViewModifier {
+    @Environment(\.chromeProfile) private var chrome
+    let radius: CGFloat?
+    let floating: Bool
+    func body(content: Content) -> some View {
+        content.modifier(GlassSurface(shape: Glass.curve(radius ?? chrome.cardCornerRadius), floating: floating))
+    }
+}
+
 extension View {
-    func glassCard(_ radius: CGFloat = 14, floating: Bool = false) -> some View {
-        modifier(GlassSurface(shape: Glass.curve(radius), floating: floating))
+    func glassCard(_ radius: CGFloat? = nil, floating: Bool = false) -> some View {
+        modifier(GlassCard(radius: radius, floating: floating))
     }
 
     func glassCapsule(floating: Bool = false) -> some View {

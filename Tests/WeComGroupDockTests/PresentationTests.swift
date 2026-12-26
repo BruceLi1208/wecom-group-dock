@@ -2,6 +2,48 @@ import Foundation
 @testable import WeComGroupDockCore
 
 enum PresentationTests {
+    static func chrome() throws {
+        for (major, minor, patch) in [(14, 4, 0), (15, 5, 0), (26, 0, 0), (27, 3, 1)] {
+            let profile = MacOSChromeProfile.detect(.init(majorVersion: major, minorVersion: minor, patchVersion: patch))
+            let unified = major >= 26
+            try check(profile.style == (unified ? .unifiedLiquidGlass : .legacyCompact))
+            try check(profile.useUnifiedToolbar == unified)
+            try check(profile.defaultTitlebarHeight == (unified ? 52 : 28))
+            try check(profile.sidebarTopPadding == (unified ? 54 : 38))
+            try check(profile.rightToolbarHeight == (unified ? 52 : 48))
+            try check(profile.cardCornerRadius == (unified ? 16 : 14))
+            try check(profile.sidebarRowCornerRadius == (unified ? 12 : 10))
+            try check(profile.floatingDockCornerRadius == (unified ? 20 : 18))
+            try check(profile.windowPreviewCornerRadius == (unified ? 20 : 12))
+            for height in [-1.0, 0, 24, Double.nan, Double.infinity] {
+                try check(profile.adjusted(liveTitlebarHeight: height) == profile)
+            }
+            let measured = profile.adjusted(liveTitlebarHeight: 57.5)
+            try check(measured.sidebarTopPadding == 61.5 && measured.rightToolbarHeight == 57.5)
+            try check(measured.adjusted(liveTitlebarHeight: 28) == measured)
+            try check(measured.style == profile.style)
+        }
+        try check(MacOSChromeProfile.detect().useUnifiedToolbar == (ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26))
+    }
+
+    static func zoom() throws {
+        let visible = CGRect(x: -1600, y: 40, width: 1600, height: 920)
+        let start = CGRect(x: -1260, y: 210, width: 920, height: 580)
+        let large = WindowZoomTarget.nextFrame(current: start, visible: visible)
+        try check(large == CGRect(x: -1410, y: 120, width: 1220, height: 760))
+        try check(WindowZoomTarget.nextFrame(current: large, visible: visible) == start)
+        try check(WindowZoomTarget.nextFrame(current: large.insetBy(dx: 1, dy: 1), visible: visible) == start)
+        let edge = WindowZoomTarget.nextFrame(current: start.offsetBy(dx: -500, dy: 500), visible: visible)
+        try check(edge.minX == visible.minX && edge.maxY == visible.maxY && visible.contains(edge))
+        let small = CGRect(x: 200, y: 48, width: 1100, height: 700)
+        let fitted = WindowZoomTarget.nextFrame(current: start, visible: small)
+        try check(fitted == small && WindowZoomTarget.nextFrame(current: fitted, visible: small).size == start.size)
+        try check(WindowZoomTarget.nextFrame(current: start, visible: .zero) == start)
+        let custom = WindowZoomTarget.nextFrame(current: start, visible: visible, defaultSize: CGSize(width: 780, height: 520),
+                                                expandedSize: start.size)
+        try check(custom.size == CGSize(width: 780, height: 520) && visible.contains(custom))
+    }
+
     static func windows() throws {
         var state = WindowPresentationState.hidden
         state.apply(.openMain)

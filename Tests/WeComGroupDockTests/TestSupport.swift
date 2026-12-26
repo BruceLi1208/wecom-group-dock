@@ -65,6 +65,8 @@ enum LocalTestRunner {
             ("FileCategoryTests.filters", FileCategoryTests.filters),
             ("WeComAutoCrawlerTests.progress", WeComAutoCrawlerTests.progress),
             ("WeComAutoCrawlerTests.saveProgress", WeComAutoCrawlerTests.saveProgress),
+            ("Adaptive chrome and measured titlebar", PresentationTests.chrome),
+            ("Non-fullscreen zoom and display bounds", PresentationTests.zoom),
             ("PresentationTests.windows", PresentationTests.windows),
             ("PresentationTests.settings", PresentationTests.settings),
             ("PresentationTests.colors", PresentationTests.colors),
@@ -164,6 +166,8 @@ final class WeComGroupDockTests: XCTestCase {
     func testFileCategoryTests_filters() throws { try FileCategoryTests.filters() }
     func testWeComAutoCrawlerTests_progress() throws { try WeComAutoCrawlerTests.progress() }
     func testWeComAutoCrawlerTests_saveProgress() throws { try WeComAutoCrawlerTests.saveProgress() }
+    func testChrome() throws { try PresentationTests.chrome() }
+    func testZoom() throws { try PresentationTests.zoom() }
     func testPresentation_windows() throws { try PresentationTests.windows() }
     func testPresentation_settings() throws { try PresentationTests.settings() }
     func testPresentation_colors() throws { try PresentationTests.colors() }

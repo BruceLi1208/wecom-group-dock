@@ -2,6 +2,7 @@ import SwiftUI
 import WeComGroupDockCore
 
 struct DestinationCardView: View {
+    @Environment(\.chromeProfile) private var chrome
     @ObservedObject var dock: DockCoordinator
     let group: GroupState
 
@@ -29,6 +30,6 @@ struct DestinationCardView: View {
                 Spacer()
                 Button("选择文件夹") { dock.chooseFolder(group) }.buttonStyle(GlassButton(primary: true))
             }
-        }.padding(.leading, 12).padding(.trailing, 9).frame(height: 42).glassCard()
+        }.padding(.leading, 12).padding(.trailing, 9).frame(height: 42).glassCard(chrome.cardCornerRadius)
     }
 }

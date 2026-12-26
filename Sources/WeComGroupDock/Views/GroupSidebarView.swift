@@ -2,6 +2,7 @@ import SwiftUI
 import WeComGroupDockCore
 
 struct GroupSidebarView: View {
+    @Environment(\.chromeProfile) private var chrome
     @ObservedObject var dock: DockCoordinator
     @Binding var query: String
     @Binding var showHidden: Bool
@@ -26,7 +27,7 @@ struct GroupSidebarView: View {
                         .buttonStyle(.plain).help("清除")
                 }
             }.padding(.horizontal, 11).frame(height: 31).glassCapsule()
-                .padding(.horizontal, 13).padding(.top, 38)
+                .padding(.horizontal, 13).padding(.top, chrome.sidebarTopPadding)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 1) {
                     ForEach([true, false], id: \.self) { pinned in
@@ -69,6 +70,7 @@ struct GroupSidebarView: View {
 }
 
 private struct SidebarRow: View {
+    @Environment(\.chromeProfile) private var chrome
     let item: GroupState
     let avatars: (any AvatarProviding)?
     @Environment(\.glassTheme) private var theme
@@ -114,9 +116,9 @@ private struct SidebarRow: View {
                         }
                     }.font(.system(size: 11.5)).frame(height: 17)
                 }.lineLimit(1)
-            }.padding(.horizontal, 8).frame(height: 56).contentShape(Glass.curve(10))
+            }.padding(.horizontal, 8).frame(height: 56).contentShape(Glass.curve(chrome.sidebarRowCornerRadius))
                 .background(selected ? theme.accent.opacity(0.16) : Color.primary.opacity(hovered ? 0.065 : 0),
-                            in: Glass.curve(10))
+                            in: Glass.curve(chrome.sidebarRowCornerRadius))
         }.buttonStyle(.plain).onHover { hovered = $0 }.animation(Glass.hover, value: hovered)
             .help(name + " · " + (item.folder?.path ?? (item.unavailable ? "路径失效" : "未设保存路径")))
     }

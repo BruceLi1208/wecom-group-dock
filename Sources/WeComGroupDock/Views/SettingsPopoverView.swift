@@ -11,7 +11,7 @@ struct SettingsPopoverView: View {
                 segments("外观", AppearanceMode.allCases, \.appearance)
                 tones
                 segments("玻璃质感", GlassTranslucency.allCases, \.translucency)
-            }.padding(12).glassCard(14)
+            }.padding(12).glassCard()
             VStack(alignment: .leading, spacing: 10) {
                 heading("同步规则", "folder")
                 if dock.profiles.count > 1 {
@@ -25,7 +25,7 @@ struct SettingsPopoverView: View {
                 Picker("同名文件", selection: binding(\.policy)) {
                     ForEach(CopyConflictPolicy.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-            }.padding(12).glassCard(14)
+            }.padding(12).glassCard()
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     heading("自动化权限", "lock.shield")
@@ -41,7 +41,7 @@ struct SettingsPopoverView: View {
                 } else if !dock.permission.running {
                     Text("请启动企业微信").foregroundStyle(.secondary)
                 }
-            }.padding(12).glassCard(14)
+            }.padding(12).glassCard()
         }.toggleStyle(.switch).controlSize(.small).padding(14).frame(width: 332)
             .background(GlassBackdrop()).glassStyle(dock.settings)
     }
